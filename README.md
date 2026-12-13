@@ -9,7 +9,7 @@ makes an isolated **git worktree + branch**, runs an engine (a free local model 
 - Engines per task: `local` (aider + Ollama, free), `cursor` (Cursor CLI, uses your Cursor plan, needs your approval; runs are counted, not capped) or `auto` (local first, escalate to Cursor only after you approve).
 - Shared project rules and memory, a local router that suggests the service/engine, plan-first for complex tasks, sequences across services, an advisory AI review, and "Open in Cursor".
 - A read-only **chat** with your local model with `@project` / `@service` mentions, optional **Cursor rules** (`.cursor/rules/*.mdc`) generated per service onto a review branch, and **cross-repo features** (provider service first, contract shared with the consumers, merge-order guard).
-- The running app has zero npm dependencies: Node.js plus a static dashboard (CSS is precompiled). Models are never downloaded unless you switch that on.
+- The running app has zero runtime npm dependencies: Node.js plus a static dashboard (CSS is precompiled). Models are never downloaded unless you switch that on.
 
 ![Task detail](docs/screens/task-detail.png)
 
@@ -25,7 +25,7 @@ cd Orchestrator-local-AI-dev
 Then open the dashboard: **Models** (pick one of your installed Ollama models), **Projects** -> New project -> add an existing repo or create a new one, then **New task**.
 Stop with `./stop.sh`. If port 4310 is taken, start with another one: `ORCH_PORT=4311 ./start.sh`. On Windows use WSL (the scripts are bash).
 
-No `npm install` is needed to run the app or the tests (`npm test` and `./start.sh` run on a fresh clone with just Node >= 22.5 and git). Rebuilding the dashboard CSS is the one exception: `npm install` once, edit `public/css/input.css`, then `npm run css`, and commit `public/style.css`.
+No `npm install` is needed to run the app or the tests (`npm test` and `./start.sh` run on a fresh clone with just Node >= 22.5 and git). Rebuilding the dashboard CSS needs `npm install` once (Tailwind CLI), then `npm run css`, and commit `public/style.css`. The Phase 0 Electron FTS5 trial (`npm run trial:r02`) also needs that install so the Electron **devDependency** is present; it is not a runtime dependency of the app.
 
 ### Requirements
 
@@ -58,6 +58,8 @@ Localhost-only (Host/Origin checks, no auth, so do not expose the port), authori
 npm test            # 607 tests (607 pass, 0 fail, 0 skipped) with and without `CI=1` on the author machine; a fresh-clone CI run records its own count (migration tests that need a private DB backup, and the live-Ollama test, skip), no network, no Ollama or Cursor needed (stubs/fakes)
 npm run doctor      # same as ./setup.sh
 ```
+
+Phase 0 desktop trial R-02 (Electron `node:sqlite` / FTS5) lives under `desktop/trials/r02-sqlite-fts5/` and is documented in `docs/trials/R-02-electron-sqlite-fts5.md`. It needs `npm install` once so the **Electron devDependency** is present; the running app still has zero runtime npm dependencies. Re-run with `npm run trial:r02`.
 
 Continuing development in another tool (e.g. Cursor)? Start with `docs/HANDOFF-CURSOR.md` (current state, pending milestones, research, guardrails) and the approved plan in `docs/plans/t70-media-and-prompt-plan.md`.
 

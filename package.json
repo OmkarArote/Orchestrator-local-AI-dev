@@ -15,7 +15,8 @@
     "setup": "./setup.sh",
     "doctor": "./setup.sh",
     "css": "tailwindcss -i public/css/input.css -o public/style.css",
-    "css:watch": "tailwindcss -i public/css/input.css -o public/style.css --watch"
+    "css:watch": "tailwindcss -i public/css/input.css -o public/style.css --watch",
+    "trial:r02": "node desktop/trials/r02-sqlite-fts5/run.js"
   },
   "engines": {
     "node": ">=22.5"
@@ -35,6 +36,7 @@
   ],
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.3",
+    "electron": "38.8.6",
     "tailwindcss": "^4.3.3"
   }
 }

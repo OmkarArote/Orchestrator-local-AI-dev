@@ -42,9 +42,12 @@ describe('README accuracy', () => {
     const pkg = JSON.parse(read('package.json'));
     assert.equal(pkg.engines.node, '>=22.5'); assert.match(README, /Node\.js >= 22\.5/);
     assert.deepEqual(Object.keys(pkg.dependencies || {}), []);
-    assert.deepEqual(Object.keys(pkg.devDependencies || {}).sort(), ['@tailwindcss/cli', 'tailwindcss']);
+    // Runtime deps stay empty. DevDeps: Tailwind for CSS rebuild; Electron only for Phase 0 trial R-02.
+    assert.deepEqual(Object.keys(pkg.devDependencies || {}).sort(), ['@tailwindcss/cli', 'electron', 'tailwindcss']);
+    assert.equal(pkg.devDependencies.electron, '38.8.6');
     assert.equal(typeof pkg.scripts.css, 'string');
-    assert.match(README, /zero npm dependencies/i);
+    assert.match(README, /zero (?:npm dependencies|runtime npm dependencies)/i);
     assert.match(README, /npm run css/);
+    assert.match(README, /Electron devDependency/i);
   });
 });

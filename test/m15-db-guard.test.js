@@ -53,7 +53,7 @@ describe('M15 default-DB guard', () => {
 
   it('static: one DB open in the whole code base (lib/db.js via cfg.DB_PATH) and the real file name appears only in config.js', () => {
     const files = [];
-    const walk = (d) => { for (const n of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, n.name); if (n.isDirectory()) { if (!['node_modules', 'data', '.git', 'test', 'docs'].includes(n.name) && !n.name.startsWith('data.backup')) walk(p); } else if (n.name.endsWith('.js') || n.name.endsWith('.sh')) files.push(p); } };
+    const walk = (d) => { for (const n of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, n.name); if (n.isDirectory()) { if (['node_modules', 'data', '.git', 'test', 'docs'].includes(n.name) || n.name.startsWith('data.backup')) continue; if (n.name === 'trials' && path.basename(d) === 'desktop') continue; walk(p); } else if (n.name.endsWith('.js') || n.name.endsWith('.sh')) files.push(p); } };
     walk(ROOT);
     const opens = files.filter((f) => /new DatabaseSync\(/.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(ROOT, f));
     assert.deepEqual(opens, ['lib/db.js']); assert.match(fs.readFileSync(path.join(ROOT, 'lib/db.js'), 'utf8'), /new DatabaseSync\(cfg\.DB_PATH\)/);
