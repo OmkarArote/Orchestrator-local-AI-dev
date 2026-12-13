@@ -52,7 +52,7 @@ Expect Node **≥ 22.5**. Record the same totals and note any delta vs CI.
 
 | Item | Value |
 |---|---|
-| PR URL | _fill after open_ |
+| PR URL | https://github.com/OmkarArote/Orchestrator-local-AI-dev/pull/4 |
 | Actions run URL (windows job) | _fill after CI_ |
 | DevOm notes / path to local log | _fill after laptop run_ |
 
