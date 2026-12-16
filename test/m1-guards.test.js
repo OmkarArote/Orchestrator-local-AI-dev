@@ -8,9 +8,13 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 function walk(dir, out = []) {
   for (const n of fs.readdirSync(dir, { withFileTypes: true })) {
+    // desktop/trials = Phase 0 measurement harnesses (not product code); public = static UI
     if (['node_modules', 'data', 'test', '.git', 'docs'].includes(n.name) || n.name.startsWith('data.backup')) continue;
     const p = path.join(dir, n.name);
-    if (n.isDirectory()) walk(p, out); else if (/\.js$/.test(n.name) && !p.includes(path.sep + 'public' + path.sep)) out.push(p);
+    if (n.isDirectory()) {
+      if (n.name === 'trials' && path.basename(dir) === 'desktop') continue;
+      walk(p, out);
+    } else if (/\.js$/.test(n.name) && !p.includes(path.sep + 'public' + path.sep)) out.push(p);
   }
   return out;
 }
