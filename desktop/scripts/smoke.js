@@ -7,10 +7,18 @@ const path = require('node:path');
 const DESKTOP_ROOT = path.join(__dirname, '..');
 const ELECTRON_CLI = path.join(DESKTOP_ROOT, 'node_modules', 'electron', 'cli.js');
 
-function which(cmd) {
-  const { spawnSync } = require('node:child_process');
-  const r = spawnSync('which', [cmd], { encoding: 'utf8' });
-  return r.status === 0 ? r.stdout.trim() : '';
+function findExecutable(name) {
+  const dirs = (process.env.PATH || '').split(path.delimiter).filter(Boolean);
+  for (const dir of dirs) {
+    const candidate = path.join(dir, name);
+    try {
+      fs.accessSync(candidate, fs.constants.X_OK);
+      return candidate;
+    } catch {
+      /* try next PATH entry */
+    }
+  }
+  return '';
 }
 
 function main() {
@@ -28,7 +36,7 @@ function main() {
   let command = process.execPath;
   let args = [ELECTRON_CLI, '.'];
 
-  const xvfb = which('xvfb-run');
+  const xvfb = findExecutable('xvfb-run');
   if (process.platform === 'linux' && xvfb && !process.env.DISPLAY) {
     command = xvfb;
     args = ['-a', process.execPath, ELECTRON_CLI, '.'];
