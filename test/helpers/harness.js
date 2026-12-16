@@ -11,6 +11,19 @@ const { startFakeOllama } = require('./fake-ollama');
 const ROOT = path.resolve(__dirname, '..', '..');
 const FIX = path.resolve(__dirname, '..', 'fixtures');
 const REAL_HOME = os.homedir();
+const isWin = process.platform === 'win32';
+
+/** Remove a temp tree; macOS often returns ENOTEMPTY while child PIDs still release handles. */
+async function removeTree(dir) {
+  for (let i = 0; i < 12; i++) {
+    try { fs.rmSync(dir, { recursive: true, force: true }); return; }
+    catch (e) {
+      if (e.code !== 'ENOTEMPTY' && e.code !== 'EBUSY' && e.code !== 'EPERM') throw e;
+      await sleep(50 * (i + 1));
+    }
+  }
+  fs.rmSync(dir, { recursive: true, force: true });
+}
 
 const freePort = () => new Promise((resolve, reject) => {
   const s = net.createServer(); s.unref(); s.on('error', reject);
@@ -54,9 +67,20 @@ async function startServer(opts = {}) {
   };
   delete env.ORCH_REPO;
   const out = [];
-  const child = spawn(process.execPath, ['--no-warnings', path.join(ROOT, 'server.js')], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(process.execPath, ['--no-warnings', path.join(ROOT, 'server.js')], {
+    cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'], ...(isWin ? {} : { detached: true }),
+  });
+  let exited = false;
+  child.on('exit', () => { exited = true; });
+  const killChild = (sig) => {
+    if (exited) return;
+    if (!isWin && child.pid) {
+      try { process.kill(-child.pid, sig); } catch { try { child.kill(sig); } catch { /* gone */ } }
+    } else {
+      try { child.kill(sig); } catch { /* gone */ }
+    }
+  };
   child.stdout.on('data', (d) => out.push(String(d))); child.stderr.on('data', (d) => out.push(String(d)));
-  let exited = false; child.on('exit', () => { exited = true; });
   const baseUrl = `http://127.0.0.1:${port}`;
   const S = {
     base, home, work: path.join(home, 'work'), port, url: baseUrl, fake, env, dbPath, logs: () => out.join(''), child,
@@ -74,9 +98,14 @@ async function startServer(opts = {}) {
     get: (p, o) => S.api('GET', p, undefined, o),
     post: (p, b, o) => S.api('POST', p, b ?? {}, o),
     async stop() {
-      if (!exited) { child.kill('SIGTERM'); await Promise.race([new Promise((r) => child.on('exit', r)), sleep(3000)]); if (!exited) child.kill('SIGKILL'); }
+      if (!exited) {
+        killChild('SIGTERM');
+        await Promise.race([new Promise((r) => child.on('exit', r)), sleep(3000)]);
+        if (!exited) killChild('SIGKILL');
+        await Promise.race([new Promise((r) => child.on('exit', r)), sleep(1000)]);
+      }
       if (fake) await fake.close();
-      if (!opts.keep) fs.rmSync(base, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+      if (!opts.keep) await removeTree(base);
     },
     async waitFor(fn, { timeout = process.env.CI ? 60000 : 40000, every = 100, what = 'condition' } = {}) {
       const t0 = Date.now();
