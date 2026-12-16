@@ -36,7 +36,6 @@
   ],
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.3",
-    "electron": "38.8.6",
     "tailwindcss": "^4.3.3"
   }
 }

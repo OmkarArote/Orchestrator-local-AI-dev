@@ -16,3 +16,17 @@ jobs:
         with: { node-version: 22 }
       - run: git config --global user.email ci@example.com && git config --global user.name ci && git config --global init.defaultBranch main
       - run: node --version && npm test
+  desktop-smoke:
+    name: desktop smoke (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: { os: [ubuntu-latest, macos-latest] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --prefix desktop
+      - run: npm test --prefix desktop
+      - run: npm run smoke --prefix desktop

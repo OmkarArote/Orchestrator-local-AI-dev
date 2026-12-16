@@ -59,7 +59,7 @@ npm test            # 607 tests (607 pass, 0 fail, 0 skipped) with and without `
 npm run doctor      # same as ./setup.sh
 ```
 
-Phase 0 desktop trial R-02 (Electron `node:sqlite` / FTS5) lives under `desktop/trials/r02-sqlite-fts5/` and is documented in `docs/trials/R-02-electron-sqlite-fts5.md`. It needs `npm install` once so the **Electron devDependency** is present; the running app still has zero runtime npm dependencies. Re-run with `npm run trial:r02`.
+Phase 0 desktop work (Electron shell in `desktop/`, trial R-02 under `desktop/trials/r02-sqlite-fts5/`) is documented in `docs/trials/R-02-electron-sqlite-fts5.md`. Run `npm ci --prefix desktop` once so the **Electron devDependency** is present in `desktop/` only; the orchestrator server still has zero runtime npm dependencies. Re-run R-02 with `npm run trial:r02`.
 
 Continuing development in another tool (e.g. Cursor)? Start with `docs/HANDOFF-CURSOR.md` (current state, pending milestones, research, guardrails) and the approved plan in `docs/plans/t70-media-and-prompt-plan.md`.
 
