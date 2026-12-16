@@ -5,6 +5,8 @@
 **Goal:** Measure how many existing tests pass on native Windows (not WSL), and produce a classified fix list that sizes R-08 / T-02.  
 **Status:** CI Windows job **cancelled** after the 6-hour GitHub Actions timeout; failures classified from the partial log. DevOm confirmation still required.
 
+Windows CI is paused by owner decision on 16 Dec 2026 and will resume with P1-04/P1-05 after the Mac app works.
+
 There is **no pass-rate target for this trial**. The trial sets the baseline and the proposed T-02 target for R-08.
 
 ---
